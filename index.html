@@ -97,7 +97,41 @@ function tryLaunchMobileApp(txt) {
 }
 
 async function sendMsg(ov) { const inp = document.getElementById("inp"); const txt = (ov || inp.value).trim(); if (!txt) return; inp.value = ""; addBubble(txt, "user"); if (tryLaunchMobileApp(txt)) return; history.push({role:"user",content:txt}); const orb = document.getElementById("orb"), st = document.getElementById("status"); orb.classList.add("pulse"); st.textContent = "THINKING..."; try { const res = await fetch("/api/chat", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:cur,history,gemini_key:localStorage.getItem("gkey"),groq_key:localStorage.getItem("qkey")})}); const data = await res.json(); addBubble(data.reply, "ai"); history.push({role:"assistant",content:data.reply}); if (data.audio) { st.textContent = "SPEAKING..."; player.src = "data:audio/mp3;base64," + data.audio; player.onended = () => { orb.classList.remove("pulse"); st.textContent = "TAP ORB TO SPEAK"; }; player.play(); } else { orb.classList.remove("pulse"); st.textContent = "TAP ORB TO SPEAK"; } } catch (e) { orb.classList.remove("pulse"); st.textContent = "ERROR"; } }
-function startVoice() { const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { alert("Use Safari/Chrome mic or type below."); return; } const rec = new SR(); rec.lang = document.getElementById("langSel").value; document.getElementById("orb").classList.add("pulse"); document.getElementById("status").textContent = "LISTENING..."; rec.onresult = e => sendMsg(e.results[0][0].transcript); rec.onerror = () => { document.getElementById("orb").classList.remove("pulse"); document.getElementById("status").textContent = "TAP ORB TO SPEAK"; }; rec.start(); }
+let mediaRec = null, recChunks = [], isRec = false;
+async function startVoice() {
+  const orb = document.getElementById("orb"), st = document.getElementById("status");
+  if (!isRec) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recChunks = [];
+      mediaRec = new MediaRecorder(stream);
+      mediaRec.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
+      mediaRec.onstop = async () => {
+        stream.getTracks().forEach(t => t.stop());
+        st.textContent = "TRANSCRIBING...";
+        const blob = new Blob(recChunks, { type: mediaRec.mimeType || "audio/webm" });
+        const fd = new FormData();
+        fd.append("audio", blob, "voice.webm");
+        fd.append("groq_key", localStorage.getItem("qkey") || "");
+        try {
+          const r = await fetch("/api/stt", { method: "POST", body: fd });
+          const d = await r.json();
+          if (d.text) { sendMsg(d.text); }
+          else { orb.classList.remove("pulse"); st.textContent = d.error || "TAP ORB TO SPEAK"; }
+        } catch (err) { orb.classList.remove("pulse"); st.textContent = "TAP ORB TO SPEAK"; }
+      };
+      mediaRec.start();
+      isRec = true;
+      orb.classList.add("pulse");
+      st.textContent = "LISTENING (TAP TO SEND)...";
+    } catch (e) {
+      alert("Allow microphone permission in browser/phone settings.");
+    }
+  } else {
+    isRec = false;
+    if (mediaRec && mediaRec.state !== "inactive") mediaRec.stop();
+  }
+}
 </script>
 </body>
 </html>

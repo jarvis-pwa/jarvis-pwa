@@ -1,5 +1,5 @@
 import os, re, io, json, base64, asyncio, tempfile, urllib.request
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, UploadFile, File, Form
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from PIL import Image, ImageDraw
 import uvicorn, edge_tts
@@ -26,7 +26,9 @@ def call_llm(messages, gemini_key, groq_key):
     g_keys = [k.strip() for k in (gemini_key or "").split(",") if k.strip()]
     if q_keys:
         url = f"https://api{chr(46)}groq{chr(46)}com/openai/v1/chat/completions"
-        for m in ["openai/gpt-oss-20b", "openai/gpt-oss-120b"]:
+        has_ru = any(bool(re.search(r"[А-Яа-яЁё]", str(x.get("content", "")))) for x in messages)
+        q_list = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"] if has_ru else ["openai/gpt-oss-20b", "openai/gpt-oss-120b"]
+        for m in q_list:
             for qk in q_keys:
                 try:
                     req = urllib.request.Request(url, data=json.dumps({"model": m, "messages": messages}).encode(), headers={"Content-Type": "application/json", "Authorization": f"Bearer {qk}", "User-Agent": "JarvisPWA/1.0"}, method="POST")
@@ -91,6 +93,42 @@ def ping():
 @app.get("/sw.js")
 def sw():
     return HTMLResponse("self.addEventListener('install', () => self.skipWaiting()); self.addEventListener('fetch', e => {});", media_type="application/javascript")
+
+
+@app.post("/api/stt")
+async def stt_api(audio: UploadFile = File(...), groq_key: str = Form("")):
+    q_keys = [k.strip() for k in (groq_key or DEFAULT_GROQ).split(",") if k.strip()]
+    if not q_keys:
+        return JSONResponse({"text": "", "error": "Add your Groq key in Keys for voice transcription."})
+    audio_bytes = await audio.read()
+    fname = audio.filename or "voice.webm"
+    ctype = audio.content_type or "audio/webm"
+    boundary = "----JarvisPWABoundary98765"
+    body = (
+        f"--{boundary}\r\n"
+        f'Content-Disposition: form-data; name="file"; filename="{fname}"\r\n'
+        f"Content-Type: {ctype}\r\n\r\n"
+    ).encode() + audio_bytes + (
+        f"\r\n--{boundary}\r\n"
+        f'Content-Disposition: form-data; name="model"\r\n\r\nwhisper-large-v3-turbo\r\n'
+        f"--{boundary}\r\n"
+        f'Content-Disposition: form-data; name="prompt"\r\n\r\nПривет, Джарвис. Salom, Jarvis. Merhaba. Hello.\r\n'
+        f"--{boundary}--\r\n"
+    ).encode()
+    for qk in q_keys:
+        try:
+            req = urllib.request.Request(
+                f"https://api{chr(46)}groq{chr(46)}com/openai/v1/audio/transcriptions",
+                data=body,
+                headers={"Authorization": f"Bearer {qk}", "Content-Type": f"multipart/form-data; boundary={boundary}", "User-Agent": "JarvisPWA/1.0"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=15) as r:
+                txt = json.loads(r.read().decode()).get("text", "").strip()
+                return JSONResponse({"text": txt})
+        except Exception:
+            continue
+    return JSONResponse({"text": "", "error": "STT failed"})
 
 @app.post("/api/chat")
 async def chat_api(req: Request):
