@@ -84,6 +84,10 @@ def icon_png(size: int):
     img.save(buf, format="PNG")
     return Response(content=buf.getvalue(), media_type="image/png")
 
+@app.get("/ping")
+def ping():
+    return {"ok": True}
+
 @app.get("/sw.js")
 def sw():
     return HTMLResponse("self.addEventListener('install', () => self.skipWaiting()); self.addEventListener('fetch', e => {});", media_type="application/javascript")
