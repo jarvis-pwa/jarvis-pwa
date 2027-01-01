@@ -12,23 +12,27 @@
   :root { --accent: #39ff14; --bg: #050507; --card: #111115; }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
   body { margin: 0; background: var(--bg); color: #f4f4f6; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
-  header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid #1f1f26; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid #1f1f26; }
   .brand { font-weight: 800; letter-spacing: 1.5px; color: var(--accent); font-size: 14px; }
-  .modes { display: flex; gap: 6px; padding: 10px 14px; overflow-x: auto; justify-content: center; }
-  .modes button { background: var(--card); color: #aaa; border: 1px solid #26262e; padding: 7px 13px; border-radius: 999px; font-weight: 700; font-size: 12px; cursor: pointer; }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; padding: 8px 10px 2px; }
+  .pill { background: var(--card); color: var(--accent); border: 1px solid #2a2a35; padding: 5px 10px; border-radius: 999px; font-weight: 700; font-size: 11px; cursor: pointer; }
+  .pill.on { background: color-mix(in srgb, var(--accent) 22%, #111115); border-color: var(--accent); }
+  .modes { display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto; justify-content: center; }
+  .modes button { background: var(--card); color: #aaa; border: 1px solid #26262e; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 12px; cursor: pointer; }
   .modes button.active { color: #000; background: var(--accent); border-color: var(--accent); }
-  .orb-wrap { display: flex; flex-direction: column; align-items: center; padding: 12px 0; }
-  .orb { width: 120px; height: 120px; border-radius: 50%; border: 2.5px solid var(--accent); box-shadow: 0 0 32px color-mix(in srgb, var(--accent) 45%, transparent); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: var(--accent); cursor: pointer; }
+  .orb-wrap { display: flex; flex-direction: column; align-items: center; padding: 8px 0; }
+  .orb { width: 108px; height: 108px; border-radius: 50%; border: 2.5px solid var(--accent); box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 45%, transparent); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: var(--accent); cursor: pointer; }
   .orb.pulse { animation: pulse 1s infinite alternate; }
   @keyframes pulse { from { transform: scale(0.95); } to { transform: scale(1.08); } }
-  .chat { flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; max-width: 720px; width: 100%; margin: 0 auto; }
-  .msg { max-width: 84%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.4; }
+  .chat { flex: 1; overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 9px; max-width: 720px; width: 100%; margin: 0 auto; }
+  .msg { max-width: 85%; padding: 9px 13px; border-radius: 16px; font-size: 14px; line-height: 1.4; }
   .user { align-self: flex-end; background: #1e1e26; color: #fff; }
   .ai { align-self: flex-start; background: var(--card); border: 1px solid #24242e; color: var(--accent); }
-  .bar { display: flex; gap: 8px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: #0a0a0d; border-top: 1px solid #1f1f26; justify-content: center; }
+  .sys { align-self: center; font-size: 11px; color: #888; font-style: italic; }
+  #confirmBar { display: none; background: #14141a; border-top: 1px solid var(--accent); padding: 10px 14px; justify-content: space-between; align-items: center; gap: 8px; }
+  .bar { display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #0a0a0d; border-top: 1px solid #1f1f26; justify-content: center; }
   .bar-in { display: flex; gap: 8px; max-width: 720px; width: 100%; }
-  input, select { background: var(--card); border: 1px solid #26262e; color: #fff; padding: 10px 14px; border-radius: 999px; outline: none; font-size: 14px; }
-  input { flex: 1; }
+  input { flex: 1; background: var(--card); border: 1px solid #26262e; color: #fff; padding: 10px 14px; border-radius: 999px; outline: none; font-size: 14px; }
   .btn { background: var(--accent); color: #000; border: none; border-radius: 999px; padding: 0 14px; font-weight: 800; font-size: 13px; cursor: pointer; }
   .mic { background: var(--card); color: var(--accent); border: 1px solid var(--accent); }
   #settings { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); padding:24px; z-index:50; flex-direction:column; gap:12px; justify-content:center; align-items:center; }
@@ -38,29 +42,103 @@
 <body>
 <header>
   <div class="brand" id="brand">◈ AGENT // 404</div>
-  <div style="display:flex;gap:6px">
-    <button class="btn" style="padding:6px 12px" onclick="installApp()">⬇ Install</button>
-    <button class="btn mic" style="padding:6px 12px" onclick="toggleSettings()">⚙ Keys</button>
+  <div style="display:flex;gap:5px">
+    <button class="pill on" onclick="installApp()">⬇ Install</button>
+    <button class="pill" onclick="toggleSettings()">⚙ Keys</button>
   </div>
 </header>
-<div class="modes" id="modes"></div>
-<div class="orb-wrap">
-  <div class="orb" id="orb" onclick="startVoice()">404</div>
-  <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
-    <span id="status" style="font-size:11px;color:#777">TAP ORB TO SPEAK</span>
-    <select id="langSel" style="padding:3px 8px;font-size:11px"><option value="en-US">EN</option><option value="tr-TR">TR</option><option value="uz-UZ">UZ</option><option value="ru-RU">RU</option></select>
-  </div>
+<div class="top-actions">
+  <button class="pill on" id="voiceBtn" onclick="toggleVoiceReply()">🔊 Voice: On</button>
+  <button class="pill on" id="actBtn" onclick="toggleAutoActions()">⚡ Actions: Auto</button>
+  <button class="pill" onclick="stopAll()">⏹ Stop</button>
+  <button class="pill" onclick="clearChat()">🗑 Clear</button>
 </div>
+<div class="modes" id="modes"></div>
+<div class="orb-wrap"><div class="orb" id="orb" onclick="startVoice()">404</div><div id="status" style="margin-top:6px;font-size:11px;color:#777">TAP ORB TO SPEAK</div></div>
 <div class="chat" id="chat"></div>
-<div class="bar"><div class="bar-in"><button class="btn mic" onclick="startVoice()">🎙</button><input id="inp" placeholder="Ask anything..." onkeydown="if(event.key==='Enter')sendMsg()"><button class="btn" onclick="sendMsg()">Send</button></div></div>
-<div id="settings"><h3 style="margin:0;color:var(--accent)">API Keys (Saved on Device)</h3><input id="gkey" placeholder="Gemini API Key (AIza... or AQ...)"><input id="qkey" placeholder="Groq API Key (gsk_...)"><button class="btn" style="padding:12px" onclick="saveKeys()">Save & Close</button></div>
+<div id="confirmBar"><span id="confirmTxt" style="font-size:12px;color:#fff;font-weight:600"></span><div style="display:flex;gap:6px"><button class="btn" style="padding:6px 12px" id="confirmYes">Yes</button><button class="pill" id="confirmNo">No</button></div></div>
+<div class="bar"><div class="bar-in"><button class="btn mic" onclick="startVoice()">🎙</button><input id="inp" placeholder="Ask, call, or open any app..." onkeydown="if(event.key==='Enter')sendMsg()"><button class="btn" onclick="sendMsg()">Send</button></div></div>
+<div id="settings"><h3 style="margin:0;color:var(--accent)">API Keys (Saved on Device)</h3><input id="gkey" placeholder="Gemini Keys (comma-separated)"><input id="qkey" placeholder="Groq Keys (comma-separated)"><button class="btn" style="padding:12px" onclick="saveKeys()">Save & Close</button></div>
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
-let dp = null;
+let dp = null, voiceOn = true, autoAct = true;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); dp = e; });
 function installApp() {
   if (dp) { dp.prompt(); dp = null; }
   else alert("Install on your device:\n• iPhone (Safari): Share (□↑) -> Add to Home Screen\n• Android (Chrome): Menu (⋮) -> Install App\n• Windows/Linux (Chrome/Edge): Click Install icon in address bar");
+}
+function toggleVoiceReply() {
+  voiceOn = !voiceOn;
+  const b = document.getElementById("voiceBtn");
+  b.textContent = voiceOn ? "🔊 Voice: On" : "🔇 Voice: Off";
+  b.classList.toggle("on", voiceOn);
+  if (!voiceOn) player.pause();
+}
+function toggleAutoActions() {
+  autoAct = !autoAct;
+  const b = document.getElementById("actBtn");
+  b.textContent = autoAct ? "⚡ Actions: Auto" : "🛡 Actions: Ask";
+  b.classList.toggle("on", autoAct);
+}
+function stopAll() {
+  player.pause(); player.currentTime = 0;
+  if (isRec && mediaRec && mediaRec.state !== "inactive") { isRec = false; mediaRec.stop(); }
+  document.getElementById("orb").classList.remove("pulse");
+  document.getElementById("status").textContent = "STOPPED";
+}
+function clearChat() { history = []; document.getElementById("chat").innerHTML = ""; addBubble("Chat cleared.", "sys"); }
+function runWithConfirm(label, fn) {
+  if (autoAct) { fn(); return; }
+  const bar = document.getElementById("confirmBar");
+  document.getElementById("confirmTxt").textContent = "Allow: " + label + "?";
+  bar.style.display = "flex";
+  document.getElementById("confirmYes").onclick = () => { bar.style.display = "none"; fn(); };
+  document.getElementById("confirmNo").onclick = () => { bar.style.display = "none"; addBubble("Cancelled.", "sys"); };
+}
+const APP_MAP = [
+  {k:["telegram","телеграм","телеграмм","тг","tg"], url:"tg://", web:"https://telegram.org", name:"Telegram"},
+  {k:["whatsapp","ватсап","вотсап"], url:"whatsapp://", web:"https://whatsapp.com", name:"WhatsApp"},
+  {k:["instagram","инстаграм","инста"], url:"instagram://", web:"https://instagram.com", name:"Instagram"},
+  {k:["youtube","ютуб","yutub"], url:"vnd.youtube://", web:"https://youtube.com", name:"YouTube"},
+  {k:["tiktok","тикток"], url:"snssdk1233://", web:"https://tiktok.com", name:"TikTok"},
+  {k:["spotify","спотифай"], url:"spotify://", web:"https://spotify.com", name:"Spotify"},
+  {k:["maps","карт","xarita","harita","навигатор"], url:"https://google.com", web:"https://google.com", name:"Maps"},
+  {k:["yandex","яндекс","такси","taxi"], url:"yandextaxi://", web:"https://yandex.uz", name:"Yandex Go"},
+  {k:["gmail","почт","mail"], url:"googlegmail://", web:"https://google.com", name:"Gmail"},
+  {k:["discord","дискорд"], url:"discord://", web:"https://discord.com", name:"Discord"},
+  {k:["twitter","x.com","твиттер"], url:"twitter://", web:"https://x.com", name:"X"},
+  {k:["play store","плей маркет","google play"], url:"market://", web:"https://google.com", name:"Play Store"},
+  {k:["settings","настройк","sozlamalar","ayarlar"], url:"intent:#Intent;action=android.settings.SETTINGS;end", web:"", name:"Settings"},
+  {k:["camera","камер","kamera"], url:"intent:#Intent;action=android.media.action.IMAGE_CAPTURE;end", web:"", name:"Camera"},
+  {k:["calculator","калькулятор","kalkulyator","hesap"], url:"intent:#Intent;category=android.intent.category.APP_CALCULATOR;end", web:"https://google.com", name:"Calculator"},
+  {k:["chrome","браузер","browser","google","гугл"], url:"https://google.com", web:"https://google.com", name:"Browser"},
+  {k:["github","гитхаб"], url:"https://github.com", web:"https://github.com", name:"GitHub"}
+];
+function launchTarget(url, webFallback) {
+  window.location.href = url;
+  if (webFallback && !url.startsWith("http") && !url.startsWith("tel:")) {
+    setTimeout(() => { if (!document.hidden) window.open(webFallback, "_blank"); }, 900);
+  }
+}
+function tryInstantMobileAction(txt) {
+  const low = txt.toLowerCase().trim();
+  const numMatch = txt.match(/(\+?\d[\d\s\-()]{2,}\d)/);
+  if (numMatch && /(call|dial|phone|позвон|набер|звон|qo'ng'iroq|tel|ara)/.test(low)) {
+    const cleanNum = numMatch[1].replace(/[\s\-()]/g, "");
+    addBubble("Calling " + cleanNum + "...", "ai");
+    runWithConfirm("Call " + cleanNum, () => { window.location.href = "tel:" + cleanNum; });
+    return true;
+  }
+  if (/(open|launch|start|открой|запусти|och|ishga tushir|aç)/.test(low)) {
+    for (const a of APP_MAP) {
+      if (a.k.some(w => low.includes(w))) {
+        addBubble("Opening " + a.name + "...", "ai");
+        runWithConfirm("Open " + a.name, () => launchTarget(a.url, a.web));
+        return true;
+      }
+    }
+  }
+  return false;
 }
 const MODES = {"404":{color:"#39ff14",label:"404",brand:"◈ AGENT // 404"},"Jarvis":{color:"#00d4ff",label:"MARK I",brand:"● J.A.R.V.I.S."},"Luffy":{color:"#facc15",label:"☠",brand:"☠ CAPTAIN LUFFY"},"Spidey":{color:"#ef4444",label:"🕷",brand:"🕷 SPIDER-MAN"},"Nur":{color:"#fde047",label:"☪",brand:"☪ AL-NOOR"}};
 let cur = "404", history = [], player = new Audio();
@@ -70,75 +148,47 @@ setMode("404");
 function toggleSettings() { const s = document.getElementById("settings"); document.getElementById("gkey").value = localStorage.getItem("gkey") || ""; document.getElementById("qkey").value = localStorage.getItem("qkey") || ""; s.style.display = s.style.display === "flex" ? "none" : "flex"; }
 function saveKeys() { localStorage.setItem("gkey", document.getElementById("gkey").value.trim()); localStorage.setItem("qkey", document.getElementById("qkey").value.trim()); toggleSettings(); }
 function addBubble(txt, cls) { const d = document.createElement("div"); d.className = "msg " + cls; d.textContent = txt; const c = document.getElementById("chat"); c.appendChild(d); c.scrollTop = c.scrollHeight; }
-
-const APP_LINKS = [
-  {keys: ["youtube", "ютуб", "yutub"], url: "https://youtube.com", name: "YouTube"},
-  {keys: ["telegram", "телеграм", "телеграмм", "tg", "тг"], url: "tg://", name: "Telegram"},
-  {keys: ["instagram", "инстаграм", "insta"], url: "https://instagram.com", name: "Instagram"},
-  {keys: ["whatsapp", "ватсап"], url: "https://wa.me", name: "WhatsApp"},
-  {keys: ["maps", "карт", "xarita", "harita", "navigator"], url: "https://google.com", name: "Maps"},
-  {keys: ["spotify", "спотифай"], url: "https://spotify.com", name: "Spotify"},
-  {keys: ["gmail", "mail", "почт"], url: "mailto:", name: "Mail"},
-  {keys: ["google", "гугл", "search"], url: "https://google.com", name: "Google"},
-  {keys: ["github", "гитхаб"], url: "https://github.com", name: "GitHub"},
-  {keys: ["chatgpt", "gpt"], url: "https://chatgpt.com", name: "ChatGPT"}
-];
-function tryLaunchMobileApp(txt) {
-  const low = txt.toLowerCase().trim();
-  if (!/(open|launch|start|открой|запусти|och|ishga tushir|aç)/.test(low)) return false;
-  for (const app of APP_LINKS) {
-    if (app.keys.some(k => low.includes(k))) {
-      addBubble("Opening " + app.name + "...", "ai");
-      window.location.href = app.url;
-      return true;
-    }
-  }
-  return false;
+async function sendMsg(ov) {
+  const inp = document.getElementById("inp"); const txt = (ov || inp.value).trim(); if (!txt) return;
+  inp.value = ""; addBubble(txt, "user");
+  if (tryInstantMobileAction(txt)) { document.getElementById("orb").classList.remove("pulse"); document.getElementById("status").textContent = "TAP ORB TO SPEAK"; return; }
+  history.push({role:"user",content:txt});
+  const orb = document.getElementById("orb"), st = document.getElementById("status");
+  orb.classList.add("pulse"); st.textContent = "THINKING...";
+  try {
+    const res = await fetch("/api/chat", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:cur,history,gemini_key:localStorage.getItem("gkey"),groq_key:localStorage.getItem("qkey")})});
+    const data = await res.json();
+    let rawRep = data.reply || "";
+    const callTag = rawRep.match(/\[\[CALL:([^\]]+)\]\]/);
+    const openTag = rawRep.match(/\[\[OPEN:([^\]]+)\]\]/);
+    const cleanRep = rawRep.replace(/\[\[(CALL|OPEN):[^\]]+\]\]/g, "").trim();
+    addBubble(cleanRep, "ai"); history.push({role:"assistant",content:cleanRep});
+    if (callTag) { const num = callTag[1].trim(); runWithConfirm("Call " + num, () => { window.location.href = "tel:" + num; }); }
+    else if (openTag) { const target = openTag[1].trim(); runWithConfirm("Open " + target, () => launchTarget(target, "")); }
+    if (voiceOn && data.audio) { st.textContent = "SPEAKING..."; player.src = "data:audio/mp3;base64," + data.audio; player.onended = () => { orb.classList.remove("pulse"); st.textContent = "TAP ORB TO SPEAK"; }; player.play(); }
+    else { orb.classList.remove("pulse"); st.textContent = "TAP ORB TO SPEAK"; }
+  } catch (e) { orb.classList.remove("pulse"); st.textContent = "ERROR"; }
 }
-
-async function sendMsg(ov) { const inp = document.getElementById("inp"); const txt = (ov || inp.value).trim(); if (!txt) return; inp.value = ""; addBubble(txt, "user"); if (tryLaunchMobileApp(txt)) return; history.push({role:"user",content:txt}); const orb = document.getElementById("orb"), st = document.getElementById("status"); orb.classList.add("pulse"); st.textContent = "THINKING..."; try { const res = await fetch("/api/chat", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:cur,history,gemini_key:localStorage.getItem("gkey"),groq_key:localStorage.getItem("qkey")})}); const data = await res.json(); addBubble(data.reply, "ai"); history.push({role:"assistant",content:data.reply}); if (data.audio) { st.textContent = "SPEAKING..."; player.src = "data:audio/mp3;base64," + data.audio; player.onended = () => { orb.classList.remove("pulse"); st.textContent = "TAP ORB TO SPEAK"; }; player.play(); } else { orb.classList.remove("pulse"); st.textContent = "TAP ORB TO SPEAK"; } } catch (e) { orb.classList.remove("pulse"); st.textContent = "ERROR"; } }
 let mediaRec = null, recChunks = [], isRec = false;
 async function startVoice() {
   const orb = document.getElementById("orb"), st = document.getElementById("status");
   if (!isRec) {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      recChunks = [];
-      mediaRec = new MediaRecorder(stream);
+      recChunks = []; mediaRec = new MediaRecorder(stream);
       mediaRec.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
       mediaRec.onstop = async () => {
-        stream.getTracks().forEach(t => t.stop());
-        st.textContent = "TRANSCRIBING...";
+        stream.getTracks().forEach(t => t.stop()); st.textContent = "TRANSCRIBING...";
         const blob = new Blob(recChunks, { type: mediaRec.mimeType || "audio/webm" });
-        const fd = new FormData();
-        fd.append("audio", blob, "voice.webm");
-        fd.append("groq_key", localStorage.getItem("qkey") || "");
-        try {
-          const r = await fetch("/api/stt", { method: "POST", body: fd });
-          const d = await r.json();
-          if (d.text) { sendMsg(d.text); }
-          else { orb.classList.remove("pulse"); st.textContent = d.error || "TAP ORB TO SPEAK"; }
-        } catch (err) { orb.classList.remove("pulse"); st.textContent = "TAP ORB TO SPEAK"; }
+        const fd = new FormData(); fd.append("audio", blob, "voice.webm"); fd.append("groq_key", localStorage.getItem("qkey") || "");
+        try { const r = await fetch("/api/stt", { method: "POST", body: fd }); const d = await r.json(); if (d.text) sendMsg(d.text); else { orb.classList.remove("pulse"); st.textContent = d.error || "TAP ORB TO SPEAK"; } }
+        catch (err) { orb.classList.remove("pulse"); st.textContent = "TAP ORB TO SPEAK"; }
       };
-      mediaRec.start();
-      isRec = true;
-      orb.classList.add("pulse");
-      st.textContent = "LISTENING (TAP TO SEND)...";
-    } catch (e) {
-      alert("Allow microphone permission in browser/phone settings.");
-    }
-  } else {
-    isRec = false;
-    if (mediaRec && mediaRec.state !== "inactive") mediaRec.stop();
-  }
+      mediaRec.start(); isRec = true; orb.classList.add("pulse"); st.textContent = "LISTENING (TAP TO SEND)...";
+    } catch (e) { alert("Allow microphone permission in browser/phone settings."); }
+  } else { isRec = false; if (mediaRec && mediaRec.state !== "inactive") mediaRec.stop(); }
 }
-
-window.addEventListener("load", () => {
-  if (new URLSearchParams(window.location.search).get("listen") === "1") {
-    setTimeout(() => startVoice(), 350);
-  }
-});
-
+window.addEventListener("load", () => { if (new URLSearchParams(window.location.search).get("listen") === "1") setTimeout(() => startVoice(), 350); });
 </script>
 </body>
 </html>

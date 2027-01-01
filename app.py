@@ -49,6 +49,7 @@ def call_llm(messages, gemini_key, groq_key):
     return "Tap Keys in the top bar and paste your Groq or Gemini API key first."
 
 async def make_tts_b64(text: str, persona_key: str) -> str:
+    text = re.sub(r"\[\[(CALL|OPEN):[^\]]+\]\]", "", text)
     clean = re.sub(r"[^\w\s.,?!\x27\-ʻÇçĞğİıÖöŞşÜüА-Яа-яЁё]", "", text).strip()
     if not clean:
         return ""
@@ -138,7 +139,7 @@ async def chat_api(req: Request):
     g_key = (data.get("gemini_key") or DEFAULT_GEMINI).strip()
     q_key = (data.get("groq_key") or DEFAULT_GROQ).strip()
     p = PERSONAS.get(persona, PERSONAS["404"])
-    msgs = [{"role": "system", "content": p["prompt"]}] + history[-6:]
+    msgs = [{"role": "system", "content": p["prompt"] + " " + 'MOBILE ACTION TAGS: If the user asks to call/dial a phone number or service, include [[CALL:+998...]] at the end of your short reply. If the user asks to open any mobile app or website, include [[OPEN:https://...]] (or native scheme like tg://, instagram://, whatsapp://, youtube://, spotify://) at the end of your reply.'}] + history[-6:]
     reply = await asyncio.to_thread(call_llm, msgs, g_key, q_key)
     audio_b64 = await make_tts_b64(reply, persona)
     return JSONResponse({"reply": reply, "audio": audio_b64})
