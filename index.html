@@ -73,7 +73,7 @@ function addBubble(txt, cls) { const d = document.createElement("div"); d.classN
 
 const APP_LINKS = [
   {keys: ["youtube", "ютуб", "yutub"], url: "https://youtube.com", name: "YouTube"},
-  {keys: ["telegram", "телеграм", "tg"], url: "https://t.me", name: "Telegram"},
+  {keys: ["telegram", "телеграм", "телеграмм", "tg", "тг"], url: "tg://", name: "Telegram"},
   {keys: ["instagram", "инстаграм", "insta"], url: "https://instagram.com", name: "Instagram"},
   {keys: ["whatsapp", "ватсап"], url: "https://wa.me", name: "WhatsApp"},
   {keys: ["maps", "карт", "xarita", "harita", "navigator"], url: "https://google.com", name: "Maps"},
@@ -89,7 +89,7 @@ function tryLaunchMobileApp(txt) {
   for (const app of APP_LINKS) {
     if (app.keys.some(k => low.includes(k))) {
       addBubble("Opening " + app.name + "...", "ai");
-      window.open(app.url, "_blank");
+      window.location.href = app.url;
       return true;
     }
   }
