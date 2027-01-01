@@ -132,6 +132,13 @@ async function startVoice() {
     if (mediaRec && mediaRec.state !== "inactive") mediaRec.stop();
   }
 }
+
+window.addEventListener("load", () => {
+  if (new URLSearchParams(window.location.search).get("listen") === "1") {
+    setTimeout(() => startVoice(), 350);
+  }
+});
+
 </script>
 </body>
 </html>
