@@ -58,7 +58,8 @@
 <div class="chat" id="chat"></div>
 <div id="confirmBar"><span id="confirmTxt" style="font-size:12px;color:#fff;font-weight:600"></span><div style="display:flex;gap:6px"><button class="btn" style="padding:6px 12px" id="confirmYes">Yes</button><button class="pill" id="confirmNo">No</button></div></div>
 <div class="bar"><div class="bar-in"><button class="btn mic" onclick="startVoice()">🎙</button><input id="inp" placeholder="Ask, call, or open any app..." onkeydown="if(event.key==='Enter')sendMsg()"><button class="btn" onclick="sendMsg()">Send</button></div></div>
-<div id="settings"><h3 style="margin:0;color:var(--accent)">API Keys (Saved on Device)</h3><input id="gkey" placeholder="Gemini Keys (comma-separated)"><input id="qkey" placeholder="Groq Keys (comma-separated)"><button class="btn" style="padding:12px" onclick="saveKeys()">Save & Close</button></div>
+<div id="settings"><h3 style="margin:0;color:var(--accent)">API Keys (Saved on Device)</h3><input id="gkey" placeholder="Gemini Keys (comma-separated)"><input id="qkey" placeholder="Groq Keys (comma-separated)"><textarea id="customShortcuts" rows="3" style="background:var(--card);border:1px solid #26262e;color:#fff;padding:10px;border-radius:12px;font-size:12px" placeholder="Custom shortcuts (one per line):&#10;mom = tel:+998901234567&#10;roblox = roblox://"></textarea>
+<button class="btn" style="padding:12px" onclick="saveKeys()">Save & Close</button></div>
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 let dp = null, voiceOn = true, autoAct = true;
@@ -122,6 +123,18 @@ function launchTarget(url, webFallback) {
 }
 function tryInstantMobileAction(txt) {
   const low = txt.toLowerCase().trim();
+    const rawSc = (localStorage.getItem("customShortcuts") || "").split("\n");
+  for (const line of rawSc) {
+    const parts = line.split("=");
+    if (parts.length === 2) {
+      const alias = parts[0].trim().toLowerCase(), dest = parts[1].trim();
+      if (alias && low.includes(alias)) {
+        addBubble("Launching " + alias + "...", "ai");
+        runWithConfirm(alias, () => { window.location.href = dest; });
+        return true;
+      }
+    }
+  }
   const numMatch = txt.match(/(\+?\d[\d\s\-()]{2,}\d)/);
   if (numMatch && /(call|dial|phone|позвон|набер|звон|qo'ng'iroq|tel|ara)/.test(low)) {
     const cleanNum = numMatch[1].replace(/[\s\-()]/g, "");
@@ -145,8 +158,8 @@ let cur = "404", history = [], player = new Audio();
 Object.keys(MODES).forEach(k => { const b = document.createElement("button"); b.textContent = k; b.id = "m_" + k; b.onclick = () => setMode(k); document.getElementById("modes").appendChild(b); });
 function setMode(k) { cur = k; history = []; document.documentElement.style.setProperty("--accent", MODES[k].color); document.getElementById("orb").textContent = MODES[k].label; document.getElementById("brand").textContent = MODES[k].brand; document.querySelectorAll(".modes button").forEach(x => x.classList.remove("active")); document.getElementById("m_" + k).classList.add("active"); }
 setMode("404");
-function toggleSettings() { const s = document.getElementById("settings"); document.getElementById("gkey").value = localStorage.getItem("gkey") || ""; document.getElementById("qkey").value = localStorage.getItem("qkey") || ""; s.style.display = s.style.display === "flex" ? "none" : "flex"; }
-function saveKeys() { localStorage.setItem("gkey", document.getElementById("gkey").value.trim()); localStorage.setItem("qkey", document.getElementById("qkey").value.trim()); toggleSettings(); }
+function toggleSettings() { const s = document.getElementById("settings"); document.getElementById("gkey").value = localStorage.getItem("gkey") || ""; document.getElementById("qkey").value = localStorage.getItem("qkey") || ""; document.getElementById("customShortcuts").value = localStorage.getItem("customShortcuts") || ""; s.style.display = s.style.display === "flex" ? "none" : "flex"; }
+function saveKeys() { localStorage.setItem("gkey", document.getElementById("gkey").value.trim()); localStorage.setItem("qkey", document.getElementById("qkey").value.trim()); localStorage.setItem("customShortcuts", document.getElementById("customShortcuts").value.trim()); toggleSettings(); }
 function addBubble(txt, cls) { const d = document.createElement("div"); d.className = "msg " + cls; d.textContent = txt; const c = document.getElementById("chat"); c.appendChild(d); c.scrollTop = c.scrollHeight; }
 async function sendMsg(ov) {
   const inp = document.getElementById("inp"); const txt = (ov || inp.value).trim(); if (!txt) return;
