@@ -22,25 +22,29 @@ PERSONAS = {
 }
 
 def call_llm(messages, gemini_key, groq_key):
-    if gemini_key:
-        url = f"https://generativelanguage{chr(46)}googleapis{chr(46)}com/v1beta/openai/chat/completions"
-        for m in ["gemini-3.5-flash-lite", "gemini-3.5-flash"]:
-            try:
-                req = urllib.request.Request(url, data=json.dumps({"model": m, "messages": messages, "reasoning_effort": "none"}).encode(), headers={"Content-Type": "application/json", "Authorization": f"Bearer {gemini_key}", "x-goog-api-key": gemini_key}, method="POST")
-                with urllib.request.urlopen(req, timeout=15) as r:
-                    return json.loads(r.read().decode())["choices"][0]["message"]["content"]
-            except Exception:
-                continue
-    if groq_key:
+    q_keys = [k.strip() for k in (groq_key or "").split(",") if k.strip()]
+    g_keys = [k.strip() for k in (gemini_key or "").split(",") if k.strip()]
+    if q_keys:
         url = f"https://api{chr(46)}groq{chr(46)}com/openai/v1/chat/completions"
         for m in ["openai/gpt-oss-20b", "openai/gpt-oss-120b"]:
-            try:
-                req = urllib.request.Request(url, data=json.dumps({"model": m, "messages": messages}).encode(), headers={"Content-Type": "application/json", "Authorization": f"Bearer {groq_key}", "User-Agent": "JarvisPWA/1.0"}, method="POST")
-                with urllib.request.urlopen(req, timeout=15) as r:
-                    return json.loads(r.read().decode())["choices"][0]["message"]["content"]
-            except Exception:
-                continue
-    return "Tap Keys in the top bar and paste your Gemini or Groq API key first."
+            for qk in q_keys:
+                try:
+                    req = urllib.request.Request(url, data=json.dumps({"model": m, "messages": messages}).encode(), headers={"Content-Type": "application/json", "Authorization": f"Bearer {qk}", "User-Agent": "JarvisPWA/1.0"}, method="POST")
+                    with urllib.request.urlopen(req, timeout=8) as r:
+                        return json.loads(r.read().decode())["choices"][0]["message"]["content"]
+                except Exception:
+                    continue
+    if g_keys:
+        url = f"https://generativelanguage{chr(46)}googleapis{chr(46)}com/v1beta/openai/chat/completions"
+        for m in ["gemini-3.5-flash-lite", "gemini-3.5-flash"]:
+            for gk in g_keys:
+                try:
+                    req = urllib.request.Request(url, data=json.dumps({"model": m, "messages": messages}).encode(), headers={"Content-Type": "application/json", "Authorization": f"Bearer {gk}", "x-goog-api-key": gk}, method="POST")
+                    with urllib.request.urlopen(req, timeout=8) as r:
+                        return json.loads(r.read().decode())["choices"][0]["message"]["content"]
+                except Exception:
+                    continue
+    return "Tap Keys in the top bar and paste your Groq or Gemini API key first."
 
 async def make_tts_b64(text: str, persona_key: str) -> str:
     clean = re.sub(r"[^\w\s.,?!\x27\-ʻÇçĞğİıÖöŞşÜüА-Яа-яЁё]", "", text).strip()
