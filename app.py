@@ -10,9 +10,9 @@ DEFAULT_GEMINI = os.environ.get("GEMINI_API_KEY", "")
 
 PERSONAS = {
     "404": {"color": "#39ff14", "voice": "en-US-AndrewNeural", "rate": "+10%", "pitch": "+0Hz",
-            "prompt": "You are Agent 404, a chill, sharp AI operative. Reply 100% in natural Tashkent Latin Uzbek if spoken Uzbek, Turkish if spoken Turkish, natural Russian if spoken Russian, or English if spoken English. Keep replies 1-2 short sentences, zero markdown or emojis."},
+            "prompt": "You are Agent 404, a chill, sharp AI operative. Reply 100% in natural Tashkent Latin Uzbek if spoken Uzbek, Turkish if spoken Turkish, natural Russian if spoken Russian, or English if spoken English. NEVER mix English words into Russian, Uzbek, or Turkish replies (transliterate names like Jarvis into Cyrillic when speaking Russian). Keep replies 1-2 short sentences, zero markdown or emojis."},
     "Jarvis": {"color": "#00d4ff", "voice": "en-GB-RyanNeural", "rate": "+4%", "pitch": "-4Hz",
-               "prompt": "You are J.A.R.V.I.S., a calm, loyal, composed British AI assistant. Address the user as sir in English, janob in Uzbek, efendim in Turkish, or сэр in Russian. Keep replies 1-2 short sentences, zero markdown or emojis."},
+               "prompt": "You are J.A.R.V.I.S., a calm, loyal, composed British AI assistant. Address the user as sir in English, janob in Uzbek, efendim in Turkish, or сэр in Russian. NEVER mix English words into Russian, Uzbek, or Turkish replies (transliterate names like Jarvis into Cyrillic when speaking Russian). Keep replies 1-2 short sentences, zero markdown or emojis."},
     "Luffy": {"color": "#facc15", "voice": "en-US-AndrewNeural", "rate": "+8%", "pitch": "+6Hz",
               "prompt": "You are Monkey D. Luffy, super hyped future Pirate King! Talk with loud, fearless excitement. Reply in energetic Uzbek if spoken Uzbek, Turkish if Turkish, Russian if Russian, or English if English. 1-2 punchy sentences, zero markdown or emojis."},
     "Spidey": {"color": "#ef4444", "voice": "en-US-ChristopherNeural", "rate": "+12%", "pitch": "+2Hz",
@@ -51,7 +51,7 @@ async def make_tts_b64(text: str, persona_key: str) -> str:
     if not clean:
         return ""
     low = clean.lower()
-    is_ru = bool(re.search(r"[А-Яа-яЁё]", clean))
+    is_ru = len(re.findall(r"[А-Яа-яЁё]", clean)) >= 3
     is_tr = (not is_ru) and (any(c in clean for c in "ğĞşŞıİüÜöÖçÇ") or any(w in low.split() for w in ["merhaba", "selam", "efendim", "teşekkürler", "nasılsın", "evet", "hayır"]))
     is_uz = (not is_ru) and (not is_tr) and (any(t in low for t in ("o'", "g'", "oʻ", "gʻ")) or any(w in low.split() for w in ["janob", "salom", "rahmat", "hozir", "yaxshi", "qanday", "bajarildi", "toshkent"]))
     p = PERSONAS.get(persona_key, PERSONAS["404"])
