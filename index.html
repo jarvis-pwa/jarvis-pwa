@@ -43,7 +43,7 @@
 <header>
   <div class="brand" id="brand">◈ AGENT // 404</div>
   <div style="display:flex;gap:5px">
-    <button class="pill on" onclick="installApp()">⬇ Install</button>
+    <button class="pill on" id="installBtn" onclick="installApp()">⬇ Install</button>
     <button class="pill" onclick="toggleSettings()">⚙ Keys</button>
   </div>
 </header>
@@ -63,6 +63,11 @@
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 let dp = null, voiceOn = true, autoAct = true;
+
+if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+  const ib = document.getElementById("installBtn");
+  if (ib) ib.style.display = "none";
+}
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); dp = e; });
 function installApp() {
   if (dp) { dp.prompt(); dp = null; }
