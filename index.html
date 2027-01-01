@@ -70,7 +70,33 @@ setMode("404");
 function toggleSettings() { const s = document.getElementById("settings"); document.getElementById("gkey").value = localStorage.getItem("gkey") || ""; document.getElementById("qkey").value = localStorage.getItem("qkey") || ""; s.style.display = s.style.display === "flex" ? "none" : "flex"; }
 function saveKeys() { localStorage.setItem("gkey", document.getElementById("gkey").value.trim()); localStorage.setItem("qkey", document.getElementById("qkey").value.trim()); toggleSettings(); }
 function addBubble(txt, cls) { const d = document.createElement("div"); d.className = "msg " + cls; d.textContent = txt; const c = document.getElementById("chat"); c.appendChild(d); c.scrollTop = c.scrollHeight; }
-async function sendMsg(ov) { const inp = document.getElementById("inp"); const txt = (ov || inp.value).trim(); if (!txt) return; inp.value = ""; addBubble(txt, "user"); history.push({role:"user",content:txt}); const orb = document.getElementById("orb"), st = document.getElementById("status"); orb.classList.add("pulse"); st.textContent = "THINKING..."; try { const res = await fetch("/api/chat", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:cur,history,gemini_key:localStorage.getItem("gkey"),groq_key:localStorage.getItem("qkey")})}); const data = await res.json(); addBubble(data.reply, "ai"); history.push({role:"assistant",content:data.reply}); if (data.audio) { st.textContent = "SPEAKING..."; player.src = "data:audio/mp3;base64," + data.audio; player.onended = () => { orb.classList.remove("pulse"); st.textContent = "TAP ORB TO SPEAK"; }; player.play(); } else { orb.classList.remove("pulse"); st.textContent = "TAP ORB TO SPEAK"; } } catch (e) { orb.classList.remove("pulse"); st.textContent = "ERROR"; } }
+
+const APP_LINKS = [
+  {keys: ["youtube", "ютуб", "yutub"], url: "https://youtube.com", name: "YouTube"},
+  {keys: ["telegram", "телеграм", "tg"], url: "https://t.me", name: "Telegram"},
+  {keys: ["instagram", "инстаграм", "insta"], url: "https://instagram.com", name: "Instagram"},
+  {keys: ["whatsapp", "ватсап"], url: "https://wa.me", name: "WhatsApp"},
+  {keys: ["maps", "карт", "xarita", "harita", "navigator"], url: "https://google.com", name: "Maps"},
+  {keys: ["spotify", "спотифай"], url: "https://spotify.com", name: "Spotify"},
+  {keys: ["gmail", "mail", "почт"], url: "mailto:", name: "Mail"},
+  {keys: ["google", "гугл", "search"], url: "https://google.com", name: "Google"},
+  {keys: ["github", "гитхаб"], url: "https://github.com", name: "GitHub"},
+  {keys: ["chatgpt", "gpt"], url: "https://chatgpt.com", name: "ChatGPT"}
+];
+function tryLaunchMobileApp(txt) {
+  const low = txt.toLowerCase().trim();
+  if (!/(open|launch|start|открой|запусти|och|ishga tushir|aç)/.test(low)) return false;
+  for (const app of APP_LINKS) {
+    if (app.keys.some(k => low.includes(k))) {
+      addBubble("Opening " + app.name + "...", "ai");
+      window.open(app.url, "_blank");
+      return true;
+    }
+  }
+  return false;
+}
+
+async function sendMsg(ov) { const inp = document.getElementById("inp"); const txt = (ov || inp.value).trim(); if (!txt) return; inp.value = ""; addBubble(txt, "user"); if (tryLaunchMobileApp(txt)) return; history.push({role:"user",content:txt}); const orb = document.getElementById("orb"), st = document.getElementById("status"); orb.classList.add("pulse"); st.textContent = "THINKING..."; try { const res = await fetch("/api/chat", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:cur,history,gemini_key:localStorage.getItem("gkey"),groq_key:localStorage.getItem("qkey")})}); const data = await res.json(); addBubble(data.reply, "ai"); history.push({role:"assistant",content:data.reply}); if (data.audio) { st.textContent = "SPEAKING..."; player.src = "data:audio/mp3;base64," + data.audio; player.onended = () => { orb.classList.remove("pulse"); st.textContent = "TAP ORB TO SPEAK"; }; player.play(); } else { orb.classList.remove("pulse"); st.textContent = "TAP ORB TO SPEAK"; } } catch (e) { orb.classList.remove("pulse"); st.textContent = "ERROR"; } }
 function startVoice() { const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { alert("Use Safari/Chrome mic or type below."); return; } const rec = new SR(); rec.lang = document.getElementById("langSel").value; document.getElementById("orb").classList.add("pulse"); document.getElementById("status").textContent = "LISTENING..."; rec.onresult = e => sendMsg(e.results[0][0].transcript); rec.onerror = () => { document.getElementById("orb").classList.remove("pulse"); document.getElementById("status").textContent = "TAP ORB TO SPEAK"; }; rec.start(); }
 </script>
 </body>
